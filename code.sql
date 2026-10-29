@@ -2,14 +2,18 @@
 PRAGMA foreign_keys = ON;
 
 -- 1. Department
-CREATE TABLE Department (
+CREATE TABLE IF NOT EXISTS Department (
     Department_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Department_Code TEXT NOT NULL,
     Department_Name TEXT NOT NULL
 );
+INSERT INTO Department (Department_Code, Department_Name)
+    VALUES 
+    ('CS', 'Computer Science'),
+    ('MATH', 'Mathematics');
 
 -- 2. Users
-CREATE TABLE Users (
+CREATE TABLE IF NOT EXISTS Users (
     User_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Department_ID INTEGER,
     First_Name TEXT NOT NULL,
@@ -20,8 +24,9 @@ CREATE TABLE Users (
     FOREIGN KEY (Department_ID) REFERENCES Department(Department_ID) ON DELETE SET NULL
 );
 
+
 -- 3. Courses
-CREATE TABLE Courses (
+CREATE TABLE IF NOT EXISTS Courses (
     Course_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Department_ID INTEGER NOT NULL,
     Credits INTEGER NOT NULL,
@@ -31,7 +36,7 @@ CREATE TABLE Courses (
 );
 
 -- 4. Course Prerequisites (Junction Table)
-CREATE TABLE Course_Prerequisite (
+CREATE TABLE IF NOT EXISTS Course_Prerequisite (
     Course_ID INTEGER NOT NULL,
     Prereq_ID INTEGER NOT NULL,
     PRIMARY KEY (Course_ID, Prereq_ID),
@@ -40,14 +45,14 @@ CREATE TABLE Course_Prerequisite (
 );
 
 -- 5. Semester
-CREATE TABLE Semester (
+CREATE TABLE IF NOT EXISTS Semester (
     Semester_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Academic_Year INTEGER NOT NULL,
     Term_Name TEXT NOT NULL
 );
 
 -- 6. Course Section
-CREATE TABLE Course_Section (
+CREATE TABLE IF NOT EXISTS Course_Section (
     Section_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Semester_ID INTEGER NOT NULL,
     Course_ID INTEGER NOT NULL,
@@ -60,7 +65,7 @@ CREATE TABLE Course_Section (
 );
 
 -- 7. Announcements
-CREATE TABLE Announcements (
+CREATE TABLE IF NOT EXISTS Announcements (
     Announcement_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Title TEXT NOT NULL,
     Content TEXT NOT NULL,
@@ -72,7 +77,7 @@ CREATE TABLE Announcements (
 );
 
 -- 8. Modules
-CREATE TABLE Modules (
+CREATE TABLE IF NOT EXISTS Modules (
     Module_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Section_ID INTEGER NOT NULL,
     Module_Title TEXT NOT NULL,
@@ -81,7 +86,7 @@ CREATE TABLE Modules (
 );
 
 -- 9. Course Materials
-CREATE TABLE Course_Materials (
+CREATE TABLE IF NOT EXISTS Course_Materials (
     Material_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Module_ID INTEGER NOT NULL,
     File_Title TEXT NOT NULL,
@@ -91,7 +96,7 @@ CREATE TABLE Course_Materials (
 );
 
 -- 10. Enrollments
-CREATE TABLE Enrollments (
+CREATE TABLE IF NOT EXISTS Enrollments (
     Enrollment_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Section_ID INTEGER NOT NULL,
     Student_ID INTEGER NOT NULL,
@@ -102,7 +107,7 @@ CREATE TABLE Enrollments (
 );
 
 -- 11. Assignments
-CREATE TABLE Assignments (
+CREATE TABLE IF NOT EXISTS Assignments (
     Assignment_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Section_ID INTEGER NOT NULL,
     Max_Points REAL NOT NULL,
@@ -112,7 +117,7 @@ CREATE TABLE Assignments (
 );
 
 -- 12. Submissions
-CREATE TABLE Submissions (
+CREATE TABLE IF NOT EXISTS Submissions (
     Submission_ID INTEGER PRIMARY KEY AUTOINCREMENT,
     Student_ID INTEGER NOT NULL,
     Assignment_ID INTEGER NOT NULL,

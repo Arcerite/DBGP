@@ -3,14 +3,8 @@
         {
             "previewLimit": 50,
             "driver": "SQLite",
-            "name": "Group_Project",
-            "database": "data"
-        },
-        {
-            "previewLimit": 50,
-            "driver": "SQLite",
-            "name": "Group Project",
-            "database": "data"
+            "name": "Test",
+            "database": "${workspaceFolder:Group_Project}/data.db"
         }
     ]
 }
