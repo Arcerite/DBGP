@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS Department (
     Department_Code TEXT NOT NULL,
     Department_Name TEXT NOT NULL
 );
+--Example insertion into department
 INSERT INTO Department (Department_Code, Department_Name)
     VALUES 
     ('CS', 'Computer Science'),
