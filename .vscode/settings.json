@@ -1,0 +1,16 @@
+{
+    "sqltools.connections": [
+        {
+            "previewLimit": 50,
+            "driver": "SQLite",
+            "name": "Group_Project",
+            "database": "data"
+        },
+        {
+            "previewLimit": 50,
+            "driver": "SQLite",
+            "name": "Group Project",
+            "database": "data"
+        }
+    ]
+}
