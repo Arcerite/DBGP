@@ -1,11 +1,20 @@
+-- ============================================================================
+-- CIS 353 Term Project: MySQL 8.0+ Meaningful SQL Queries (DML)
+-- Translated from SQLite (queries_2.sql)
+-- Key MySQL Translations:
+--   * String concatenation `||` -> `CONCAT(...)` (in MySQL default SQL_MODE,
+--     `||` is logical OR, NOT string concatenation!)
+--   * `JULIANDAY(a) - JULIANDAY(b)` -> `TIMESTAMPDIFF(MINUTE, Due_Date, Submitted_At) / 60.0`
+-- ============================================================================
+
+USE lms_db;
+
 -- Query 1: Multi-Table INNER JOIN + Aggregation + HAVING
--- Business Question: Which Fall 2026 sections have at least 8 active students,
--- and what is their current seat utilization percentage?
 SELECT 
-    d.Department_Code || ' ' || c.Course_Number AS Course,
+    CONCAT(d.Department_Code, ' ', c.Course_Number) AS Course,
     c.Title AS Course_Title,
     cs.Section_Number,
-    u.First_Name || ' ' || u.Last_Name AS Instructor,
+    CONCAT(u.First_Name, ' ', u.Last_Name) AS Instructor,
     COUNT(e.Student_ID) AS Active_Enrolled,
     cs.Capacity,
     ROUND(COUNT(e.Student_ID) * 100.0 / cs.Capacity, 1) AS Pct_Full
@@ -23,11 +32,9 @@ HAVING COUNT(e.Student_ID) >= 8
 ORDER BY Pct_Full DESC;
 
 -- Query 2: LEFT JOIN + Aggregation (Handling Zero-Match Rows)
--- Business Question: List ALL Fall 2026 sections and their active enrollment counts,
--- including sections that currently have 0 students enrolled (e.g., IS 330).
 SELECT 
     cs.Section_ID,
-    d.Department_Code || ' ' || c.Course_Number AS Course,
+    CONCAT(d.Department_Code, ' ', c.Course_Number) AS Course,
     c.Title,
     cs.Section_Number,
     COUNT(e.Enrollment_ID) AS Active_Students,
@@ -43,11 +50,9 @@ GROUP BY cs.Section_ID, d.Department_Code, c.Course_Number, c.Title, cs.Section_
 ORDER BY Active_Students ASC;
 
 -- Query 3: Anti-Join Pattern (LEFT JOIN + WHERE right.pk IS NULL)
--- Business Question: Which registered students are not actively enrolled in ANY
--- Fall 2026 section (e.g., for academic advising / retention outreach)?
 SELECT 
     u.User_ID,
-    u.First_Name || ' ' || u.Last_Name AS Student_Name,
+    CONCAT(u.First_Name, ' ', u.Last_Name) AS Student_Name,
     u.Email,
     d.Department_Name AS Major_Department
 FROM Users u
@@ -65,12 +70,10 @@ WHERE u.Role = 'Student'
   AND fall_enr.Student_ID IS NULL
 ORDER BY u.Last_Name, u.First_Name;
 
--- Query 4: Correlated Subquery + Multi-Table Join + Percentage Calculation
--- Business Question: In CS 353 Section 01 (Fall 2026), which active students have
--- a graded assignment average BELOW the overall section average (at-risk students)?
+-- Query 4: Subquery + Multi-Table Join + Percentage Calculation
 SELECT 
     u.User_ID,
-    u.First_Name || ' ' || u.Last_Name AS Student_Name,
+    CONCAT(u.First_Name, ' ', u.Last_Name) AS Student_Name,
     COUNT(s.Score) AS Graded_Assignments,
     ROUND(AVG(s.Score * 100.0 / a.Max_Points), 2) AS Student_Avg_Pct
 FROM Users u
@@ -91,12 +94,10 @@ HAVING AVG(s.Score * 100.0 / a.Max_Points) < (
 ORDER BY Student_Avg_Pct ASC;
 
 -- Query 5: Self-Join on Junction Table (Course_Prerequisite)
--- Business Question: Display the full course prerequisite map showing each course,
--- its credit count, and its required prerequisite course(s), including courses with none.
 SELECT 
-    d1.Department_Code || ' ' || c1.Course_Number AS Course,
+    CONCAT(d1.Department_Code, ' ', c1.Course_Number) AS Course,
     c1.Title AS Course_Title,
-    COALESCE(d2.Department_Code || ' ' || c2.Course_Number || ' (' || c2.Title || ')', 'None') AS Prerequisite
+    COALESCE(CONCAT(d2.Department_Code, ' ', c2.Course_Number, ' (', c2.Title, ')'), 'None') AS Prerequisite
 FROM Courses c1
 JOIN Department d1 ON c1.Department_ID = d1.Department_ID
 LEFT JOIN Course_Prerequisite cp ON c1.Course_ID = cp.Course_ID
@@ -104,16 +105,14 @@ LEFT JOIN Courses c2 ON cp.Prereq_ID = c2.Course_ID
 LEFT JOIN Department d2 ON c2.Department_ID = d2.Department_ID
 ORDER BY d1.Department_Code, c1.Course_Number, Prerequisite;
 
--- Query 6: Late Submission & Missing Work Audit (JOIN + Subquery + Timestamp Comparison)
--- Business Question: Find all submissions turned in AFTER the assignment due date,
--- showing how many hours late they were submitted.
+-- Query 6: Late Submission Audit (JOIN + Timestamp Comparison)
 SELECT 
-    d.Department_Code || ' ' || c.Course_Number AS Course,
+    CONCAT(d.Department_Code, ' ', c.Course_Number) AS Course,
     a.Title AS Assignment,
-    u.First_Name || ' ' || u.Last_Name AS Student,
+    CONCAT(u.First_Name, ' ', u.Last_Name) AS Student,
     a.Due_Date,
     s.Submitted_At,
-    ROUND((JULIANDAY(s.Submitted_At) - JULIANDAY(a.Due_Date)) * 24, 1) AS Hours_Late,
+    ROUND(TIMESTAMPDIFF(MINUTE, a.Due_Date, s.Submitted_At) / 60.0, 1) AS Hours_Late,
     s.Score
 FROM Submissions s
 JOIN Assignments a ON s.Assignment_ID = a.Assignment_ID
