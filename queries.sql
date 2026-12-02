@@ -1,8 +1,3 @@
--- ============================================================================
--- CIS 353 Term Project: Milestone 2 - Meaningful SQL Queries (DML)
--- Domain: University Learning Management System (LMS)
--- ============================================================================
-
 -- Query 1: Multi-Table INNER JOIN + Aggregation + HAVING
 -- Business Question: Which Fall 2026 sections have at least 8 active students,
 -- and what is their current seat utilization percentage?

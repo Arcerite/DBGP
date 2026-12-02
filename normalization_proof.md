@@ -1,9 +1,6 @@
-# CIS 353 Term Project — Milestone 2: Functional Dependencies & Normalization Proof
-**Domain:** University Learning Management System (LMS)
-
 ## 1. Key Functional Dependencies (FDs) by Relation
 
-Below are the primary candidate keys and non-trivial functional dependencies governing each of the 12 relations in our schema:
+Below are the primary candidate keys and non-trivial functional dependencies for each of the 12 relations in our schema:
 
 1. **Department** `(Department_ID, Department_Code, Department_Name)`
    * **Candidate Keys:** `{Department_ID}`, `{Department_Code}`

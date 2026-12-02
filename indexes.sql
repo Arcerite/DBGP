@@ -1,6 +1,13 @@
 -- ============================================================================
--- CIS 353 Term Project: Milestone 2 - Indexing & EXPLAIN QUERY PLAN Verification (v2)
+-- Deliberate Non-Indexing Trade-offs
+-- 1. Low-Selectivity Columns: We deliberately did NOT index Course_Materials(Is_Hidden)
+--    or Enrollments(Enrollment_Status) on their own. A 0/1 flag has only 2 distinct
+--    values, so an index scan offers poor selectivity and adds unnecessary write
+--    on every INSERT/UPDATE.
+-- 2. Small Lookup Tables: Department (4 rows) and Semester (3 rows) fit in a single
+--    disk page; a sequential scan is already faster than traversing a B+ tree.
 -- ============================================================================
+
 
 -- Index 1: Composite Index on Assignments(Section_ID, Due_Date)
 -- Tied to: Query 4 (section grade calculation) & Query 6 (late submission audit)
@@ -35,12 +42,4 @@ ON Enrollments(Section_ID, Enrollment_Status);
 CREATE INDEX IF NOT EXISTS idx_section_semester_course
 ON Course_Section(Semester_ID, Course_ID);
 
--- ============================================================================
--- Deliberate Non-Indexing Trade-offs (For Rubric & Live Demo Discussion):
--- 1. Low-Selectivity Columns: We deliberately did NOT index Course_Materials(Is_Hidden)
---    or Enrollments(Enrollment_Status) on their own. A 0/1 flag has only 2 distinct
---    values, so an index scan offers poor selectivity and adds unnecessary write
---    overhead on every INSERT/UPDATE.
--- 2. Small Lookup Tables: Department (4 rows) and Semester (3 rows) fit in a single
---    disk page; a sequential scan is already faster than traversing a B+ tree.
--- ============================================================================
+
